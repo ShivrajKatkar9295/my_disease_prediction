@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disease Prediction Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --navy: #0a1628;
+            --navy-mid: #112240;
+            --accent: #00d4ff;
+            --accent-2: #00ff88;
+            --danger: #ff4d6d;
+            --text: #e8f4f8;
+            --text-muted: #7a9bb5;
+            --glass: rgba(255,255,255,0.04);
+            --glass-border: rgba(255,255,255,0.08);
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--navy);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 60% 50% at 80% 10%, rgba(0,212,255,0.07) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 60% at 10% 80%, rgba(0,255,136,0.05) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(circle, rgba(0,212,255,0.10) 1px, transparent 1px);
+            background-size: 32px 32px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .page-wrapper {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem 4rem;
+        }
+
+        .site-header {
+            width: 100%;
+            max-width: 880px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.5rem 0 2rem;
+            animation: fadeDown 0.6s ease both;
+        }
+
+        .logo { display: flex; align-items: center; gap: 10px; }
+
+        .logo-icon {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+            box-shadow: 0 0 16px rgba(0,212,255,0.4);
+        }
+
+        .logo-text {
+            font-size: 0.85rem; font-weight: 600;
+            color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase;
+        }
+
+        .header-badge {
+            font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em;
+            text-transform: uppercase; color: var(--accent);
+            border: 1px solid rgba(0,212,255,0.3); padding: 5px 12px;
+            border-radius: 20px; background: rgba(0,212,255,0.08);
+        }
+
+        .hero {
+            text-align: center; max-width: 600px; margin-bottom: 3rem;
+            animation: fadeUp 0.7s 0.1s ease both;
+        }
+
+        .hero-label {
+            font-size: 0.75rem; font-weight: 600; letter-spacing: 0.15em;
+            text-transform: uppercase; color: var(--accent);
+            margin-bottom: 1rem; display: block;
+        }
+
+        .hero h1 {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            font-weight: 400; line-height: 1.15; color: var(--text); margin-bottom: 1rem;
+        }
+
+        .hero h1 em {
+            font-style: italic;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+
+        .hero p { font-size: 0.95rem; color: var(--text-muted); line-height: 1.7; }
+
+        .stats-row {
+            display: flex; gap: 1rem; margin-bottom: 2.5rem;
+            animation: fadeUp 0.7s 0.2s ease both;
+            flex-wrap: wrap; justify-content: center;
+        }
+
+        .stat-chip {
+            display: flex; align-items: center; gap: 8px;
+            background: var(--glass); border: 1px solid var(--glass-border);
+            border-radius: 50px; padding: 8px 16px; font-size: 0.82rem;
+            color: var(--text-muted); backdrop-filter: blur(8px);
+        }
+
+        .stat-chip .dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: var(--accent-2); box-shadow: 0 0 6px var(--accent-2);
+            animation: pulse 2s infinite;
+        }
+
+        .stat-chip strong { color: var(--text); font-weight: 600; }
+
+        .card {
+            width: 100%; max-width: 880px;
+            background: var(--glass); border: 1px solid var(--glass-border);
+            border-radius: 24px; padding: 2.5rem;
+            backdrop-filter: blur(20px); box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+            animation: fadeUp 0.7s 0.3s ease both;
+        }
+
+        .section-header {
+            display: flex; align-items: center; gap: 12px;
+            margin-bottom: 1.5rem; margin-top: 0.5rem;
+        }
+
+        .section-header:not(:first-child) { margin-top: 2.5rem; }
+
+        .section-icon {
+            width: 32px; height: 32px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 15px; flex-shrink: 0;
+        }
+
+        .icon-blue  { background: rgba(0,212,255,0.15); }
+        .icon-green { background: rgba(0,255,136,0.12); }
+        .icon-purple{ background: rgba(168,85,247,0.15); }
+
+        .section-header h2 {
+            font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em;
+            text-transform: uppercase; color: var(--text-muted);
+        }
+
+        .section-line { flex: 1; height: 1px; background: var(--glass-border); }
+
+        .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+
+        @media (max-width: 700px) { .form-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 460px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .card { padding: 1.5rem; }
+        }
+
+        .input-group { display: flex; flex-direction: column; gap: 6px; }
+
+        .input-group > label {
+            font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em;
+            text-transform: uppercase; color: var(--text-muted);
+            display: flex; align-items: center; gap: 5px;
+        }
+
+        .input-group > label .req { color: var(--accent); }
+
+        .input-wrap { position: relative; }
+
+        .input-wrap .unit {
+            position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+            font-size: 0.72rem; font-weight: 600; color: var(--text-muted);
+            pointer-events: none; letter-spacing: 0.05em;
+        }
+
+        input[type="number"], select {
+            width: 100%; padding: 0.75rem 1rem;
+            background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border);
+            border-radius: 10px; color: var(--text); font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem; transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+            appearance: none; -webkit-appearance: none;
+        }
+
+        input[type="number"]::placeholder { color: rgba(122,155,181,0.5); }
+
+        input[type="number"]:focus, select:focus {
+            outline: none; border-color: var(--accent);
+            background: rgba(0,212,255,0.06); box-shadow: 0 0 0 3px rgba(0,212,255,0.1);
+        }
+
+        input[type="number"]:hover, select:hover { border-color: rgba(0,212,255,0.3); }
+
+        select option { background: #112240; color: var(--text); }
+
+        .select-wrap { position: relative; }
+        .select-wrap::after {
+            content: '▾'; position: absolute; right: 12px; top: 50%;
+            transform: translateY(-50%); color: var(--text-muted);
+            pointer-events: none; font-size: 0.85rem;
+        }
+
+        /* Radio pill group */
+        .pill-group {
+            display: flex; background: rgba(255,255,255,0.04);
+            border: 1px solid var(--glass-border); border-radius: 10px; overflow: hidden;
+        }
+
+        .pill-group input[type="radio"] { display: none; }
+
+        .pill-group label {
+            flex: 1; text-align: center; padding: 0.7rem 0.5rem;
+            cursor: pointer; font-size: 0.85rem; font-weight: 500;
+            color: var(--text-muted); text-transform: none; letter-spacing: 0;
+            transition: all 0.2s; border: none;
+        }
+
+        .pill-group input[type="radio"]:checked + label {
+            background: var(--accent); color: var(--navy); font-weight: 700;
+        }
+
+        .submit-section {
+            margin-top: 2.5rem; display: flex;
+            flex-direction: column; align-items: center; gap: 1rem;
+        }
+
+        .btn-submit {
+            width: 100%; max-width: 400px; padding: 1.1rem 2rem;
+            background: linear-gradient(135deg, var(--accent), #0099cc);
+            border: none; border-radius: 14px; color: var(--navy);
+            font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 700;
+            cursor: pointer; letter-spacing: 0.03em; transition: all 0.25s;
+            box-shadow: 0 4px 24px rgba(0,212,255,0.35);
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,212,255,0.5);
+        }
+
+        .btn-submit:active { transform: translateY(0); }
+
+        .btn-note { font-size: 0.75rem; color: var(--text-muted); text-align: center; }
+
+        .result-box {
+            width: 100%; margin-top: 2rem; border-radius: 16px; padding: 1.5rem 2rem;
+            display: flex; align-items: center; gap: 1.5rem;
+            animation: resultPop 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+        }
+
+        .result-high {
+            background: rgba(255,77,109,0.1); border: 1px solid rgba(255,77,109,0.4);
+            box-shadow: 0 0 32px rgba(255,77,109,0.15);
+        }
+
+        .result-low {
+            background: rgba(0,255,136,0.08); border: 1px solid rgba(0,255,136,0.35);
+            box-shadow: 0 0 32px rgba(0,255,136,0.12);
+        }
+
+        .result-icon {
+            width: 52px; height: 52px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;
+        }
+
+        .result-high .result-icon { background: rgba(255,77,109,0.2); }
+        .result-low  .result-icon { background: rgba(0,255,136,0.15); }
+
+        .result-label {
+            font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em;
+            text-transform: uppercase; margin-bottom: 4px;
+        }
+
+        .result-high .result-label { color: #ff8fa3; }
+        .result-low  .result-label { color: #52d68a; }
+
+        .result-value { font-family: 'Instrument Serif', serif; font-size: 1.6rem; font-weight: 400; }
+        .result-high .result-value { color: var(--danger); }
+        .result-low  .result-value { color: var(--accent-2); }
+
+        .result-desc { font-size: 0.82rem; color: var(--text-muted); margin-top: 3px; }
+
+        .footer {
+            margin-top: 3rem; text-align: center; font-size: 0.75rem;
+            color: var(--text-muted); opacity: 0.6;
+            animation: fadeUp 0.7s 0.5s ease both;
+        }
+
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes resultPop {
+            from { opacity: 0; transform: scale(0.9); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+        input[type=number] { -moz-appearance: textfield; }
+
+        /* ── PREVENTION PANEL ── */
+        .prevention-panel {
+            width: 100%;
+            margin-top: 1.5rem;
+            border-radius: 16px;
+            padding: 1.5rem 2rem;
+            background: rgba(255, 77, 109, 0.07);
+            border: 1px solid rgba(255, 77, 109, 0.3);
+            animation: resultPop 0.6s 0.2s cubic-bezier(0.34,1.56,0.64,1) both;
+        }
+
+        .prevention-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1.2rem;
+        }
+
+        .prevention-title span {
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #ff8fa3;
+        }
+
+        .prevention-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255,77,109,0.25);
+        }
+
+        .prevention-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.9rem;
+        }
+
+        .prev-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 12px;
+            padding: 1rem 1.1rem;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .prev-icon {
+            font-size: 1.4rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .prev-card h4 {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 3px;
+        }
+
+        .prev-card p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        @media (max-width: 460px) {
+            .prevention-panel { padding: 1.2rem; }
+            .prevention-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-wrapper">
+
+    <header class="site-header">
+        <div class="logo">
+            <div class="logo-icon">🩺</div>
+            <span class="logo-text">MediPredict</span>
+        </div>
+        <div class="header-badge">AI-Powered</div>
+    </header>
+
+    <div class="hero">
+        <span class="hero-label">Diagnostic Risk Assessment</span>
+        <h1>Know your <em>health risk</em><br>before it's too late</h1>
+        <p>Enter patient vitals below and our machine learning model will assess disease risk with high accuracy.</p>
+    </div>
+
+    <div class="stats-row">
+        <div class="stat-chip"><span class="dot"></span> <strong>92.5%</strong> Model Accuracy</div>
+        <div class="stat-chip"><span class="dot"></span> <strong>12</strong> Health Indicators</div>
+        <div class="stat-chip"><span class="dot"></span> <strong>1000+</strong> Patients Trained</div>
+    </div>
+
+    <div class="card">
+        <form action="/predict" method="post" id="predictForm">
+
+            <div class="section-header">
+                <div class="section-icon icon-blue">👤</div>
+                <h2>Personal Information</h2>
+                <div class="section-line"></div>
+            </div>
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>Age <span class="req">*</span></label>
+                    <div class="input-wrap">
+                        <input type="number" name="age" placeholder="e.g. 45" min="1" max="120" required>
+                        <span class="unit">yrs</span>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Gender</label>
+                    <div class="pill-group">
+                        <input type="radio" name="gender" id="male" value="Male" checked>
+                        <label for="male">♂ Male</label>
+                        <input type="radio" name="gender" id="female" value="Female">
+                        <label for="female">♀ Female</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <div class="section-icon icon-green">💊</div>
+                <h2>Clinical Vitals</h2>
+                <div class="section-line"></div>
+            </div>
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>Glucose <span class="req">*</span></label>
+                    <div class="input-wrap">
+                        <input type="number" name="glucose_mg_dl" placeholder="70 – 140" required>
+                        <span class="unit">mg/dL</span>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Cholesterol <span class="req">*</span></label>
+                    <div class="input-wrap">
+                        <input type="number" name="cholesterol_mg_dl" placeholder="e.g. 200" required>
+                        <span class="unit">mg/dL</span>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Blood Pressure <span class="req">*</span></label>
+                    <div class="input-wrap">
+                        <input type="text" id="bp_combined" placeholder="e.g. 120/80" pattern="\d{2,3}\/\d{2,3}" required>
+                        <span class="unit">mmHg</span>
+                    </div>
+                    <input type="hidden" name="systolic_bp" id="systolic_bp">
+                    <input type="hidden" name="diastolic_bp" id="diastolic_bp">
+                </div>
+                <div class="input-group">
+                    <label>BMI <span class="req">*</span></label>
+                    <div class="input-wrap">
+                        <input type="number" step="0.1" name="bmi" placeholder="e.g. 24.5" required>
+                        <span class="unit">kg/m²</span>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Heart Rate <span class="req">*</span></label>
+                    <div class="input-wrap">
+                        <input type="number" name="heart_rate" placeholder="e.g. 72" required>
+                        <span class="unit">BPM</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <div class="section-icon icon-purple">🏃</div>
+                <h2>Lifestyle & History</h2>
+                <div class="section-line"></div>
+            </div>
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>Smoking</label>
+                    <div class="pill-group">
+                        <input type="radio" name="smoking" id="smoke-yes" value="Yes">
+                        <label for="smoke-yes">Yes</label>
+                        <input type="radio" name="smoking" id="smoke-no" value="No" checked>
+                        <label for="smoke-no">No</label>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Alcohol</label>
+                    <div class="pill-group">
+                        <input type="radio" name="alcohol_consumption" id="alc-yes" value="Yes">
+                        <label for="alc-yes">Yes</label>
+                        <input type="radio" name="alcohol_consumption" id="alc-no" value="No" checked>
+                        <label for="alc-no">No</label>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Physical Activity</label>
+                    <div class="pill-group">
+                        <input type="radio" name="physical_activity" id="pa-low" value="Low" checked>
+                        <label for="pa-low">Low</label>
+                        <input type="radio" name="physical_activity" id="pa-med" value="Medium">
+                        <label for="pa-med">Med</label>
+                        <input type="radio" name="physical_activity" id="pa-high" value="High">
+                        <label for="pa-high">High</label>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Family History</label>
+                    <div class="pill-group">
+                        <input type="radio" name="family_history" id="fh-yes" value="Yes">
+                        <label for="fh-yes">Yes</label>
+                        <input type="radio" name="family_history" id="fh-no" value="No" checked>
+                        <label for="fh-no">No</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="submit-section">
+                <button type="submit" class="btn-submit">
+                    <span>⚡</span> Generate Risk Prediction
+                </button>
+                <p class="btn-note">Results are for informational purposes only. Always consult a physician.</p>
+            </div>
+
+            {% if prediction_text %}
+            <div class="result-box {% if 'High' in prediction_text %}result-high{% else %}result-low{% endif %}">
+                <div class="result-icon">
+                    {% if 'High' in prediction_text %}⚠️{% else %}✅{% endif %}
+                </div>
+                <div class="result-content">
+                    <div class="result-label">Prediction Result</div>
+                    <div class="result-value">{{ prediction_text | replace('Result: ', '') }}</div>
+                    <div class="result-desc">
+                        {% if 'High' in prediction_text %}
+                            Consult a healthcare professional for further evaluation.
+                        {% else %}
+                            Continue maintaining healthy lifestyle habits.
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {% if 'High' in prediction_text %}
+            <div class="prevention-panel">
+                <div class="prevention-title">
+                    <span>🛡️ &nbsp;Prevention & Action Plan</span>
+                </div>
+                <div class="prevention-grid">
+                    <div class="prev-card">
+                        <div class="prev-icon">🥗</div>
+                        <div>
+                            <h4>Healthy Diet</h4>
+                            <p>Reduce saturated fats, salt & sugar. Eat more fruits, vegetables, whole grains & lean proteins.</p>
+                        </div>
+                    </div>
+                    <div class="prev-card">
+                        <div class="prev-icon">🏃</div>
+                        <div>
+                            <h4>Regular Exercise</h4>
+                            <p>Aim for at least 30 minutes of moderate activity 5 days a week to strengthen your heart.</p>
+                        </div>
+                    </div>
+                    <div class="prev-card">
+                        <div class="prev-icon">🚭</div>
+                        <div>
+                            <h4>Quit Smoking & Alcohol</h4>
+                            <p>Eliminating tobacco and limiting alcohol significantly lowers cardiovascular disease risk.</p>
+                        </div>
+                    </div>
+                    <div class="prev-card">
+                        <div class="prev-icon">⚖️</div>
+                        <div>
+                            <h4>Manage Weight</h4>
+                            <p>Maintaining a healthy BMI (18.5–24.9) reduces strain on your heart and blood vessels.</p>
+                        </div>
+                    </div>
+                    <div class="prev-card">
+                        <div class="prev-icon">💊</div>
+                        <div>
+                            <h4>Monitor Vitals</h4>
+                            <p>Check blood pressure, glucose & cholesterol regularly. Take prescribed medications consistently.</p>
+                        </div>
+                    </div>
+                    <div class="prev-card">
+                        <div class="prev-icon">🩺</div>
+                        <div>
+                            <h4>See a Doctor</h4>
+                            <p>Schedule a consultation with your physician immediately for a full diagnostic evaluation.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% endif %}
+
+        </form>
+    </div>
+
+    <div class="footer">MediPredict &nbsp;·&nbsp; Powered by Random Forest ML &nbsp;·&nbsp; For Educational Use Only</div>
+
+</div>
+<script>
+    document.getElementById('predictForm').addEventListener('submit', function(e) {
+        var val = document.getElementById('bp_combined').value.trim();
+        var parts = val.split('/');
+        if (parts.length !== 2 || isNaN(parts[0].trim()) || isNaN(parts[1].trim())) {
+            e.preventDefault();
+            alert('Please enter BP in format: 120/80');
+            return;
+        }
+        document.getElementById('systolic_bp').value = parts[0].trim();
+        document.getElementById('diastolic_bp').value = parts[1].trim();
+    });
+</script>
+
+</body>
+</html>
